@@ -1,0 +1,23 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h3>Inscription</h3>
+    </div>
+    <form (ngSubmit)="onSubmit()" #inscriptionForm="ngForm">
+      <div class="mb-3">
+        <label class="form-label">Nom</label>
+        <input type="text" class="form-control" name="nom" [(ngModel)]="request.nom" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" name="email" [(ngModel)]="request.email" required email>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Mot de passe</label>
+        <input type="password" class="form-control" name="motDePasse" [(ngModel)]="request.motDePasse" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary w-100" [disabled]="inscriptionForm.invalid">S'inscrire</button>
+    </form>
+    <p class="lien"><a routerLink="/login">Déjà un compte ? Se connecter</a></p>
+  </div>
+</div>

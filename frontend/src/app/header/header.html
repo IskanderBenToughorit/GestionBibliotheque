@@ -1,0 +1,9 @@
+@if (auth.isLoggedIn()) {
+  <nav class="navbar navbar-dark bg-primary px-3">
+    <a class="navbar-brand" routerLink="/home">Bibliothèque</a>
+    <div class="d-flex align-items-center text-white">
+      <span class="me-3">{{ auth.getUsername() }} ({{ auth.getRole() }})</span>
+      <button class="btn btn-light btn-sm" (click)="logout()">Déconnexion</button>
+    </div>
+  </nav>
+}
