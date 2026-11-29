@@ -83,6 +83,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/livres/**", "/categories/**").hasAnyRole("ADMIN", "LECTEUR")
                 // Livres et catégories : création, modification, suppression réservées à l'ADMIN
                 .requestMatchers("/livres/**", "/categories/**").hasRole("ADMIN")
+                // Emprunts : un lecteur peut emprunter, un admin peut aussi
+                .requestMatchers(HttpMethod.POST, "/emprunts").hasAnyRole("LECTEUR", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/emprunts/**").hasAnyRole("LECTEUR", "ADMIN")
                 // Tout le reste : il suffit d'être connecté
                 .anyRequest().authenticated()
         );

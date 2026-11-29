@@ -23,8 +23,14 @@ public class Livre {
     @Column(nullable = false, unique = true)
     private String isbn;
 
+    @Column(columnDefinition = "TEXT")
+    private String resume;
+
     @Column(name = "quantite_disponible", nullable = false)
     private Integer quantiteDisponible;
+
+    @Column(name = "quantite_total", nullable = false)
+    private Integer quantiteTotal;
 
     // Relation ManyToOne avec Categorie
     @ManyToOne
@@ -74,6 +80,22 @@ public class Livre {
 
     public void setQuantiteDisponible(Integer quantiteDisponible) {
         this.quantiteDisponible = quantiteDisponible;
+    }
+
+    public Integer getQuantiteTotal() {
+        return quantiteTotal;
+    }
+
+    public void setQuantiteTotal(Integer quantiteTotal) {
+        this.quantiteTotal = quantiteTotal;
+    }
+
+    public String getResume() {
+        return resume;
+    }
+
+    public void setResume(String resume) {
+        this.resume = resume;
     }
 
     public Categorie getCategorie() {
