@@ -58,15 +58,32 @@ public class SecurityConfig {
 
         http.csrf(csrf -> csrf.disable());
         http.sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-        http.exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
-            response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Authentification requise\"}");
-        }));
+        http.exceptionHandling(ex -> ex
+                // 401 : pas de token ou token invalide
+                .authenticationEntryPoint((request, response, authException) -> {
+                    response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Authentification requise\"}");
+                })
+                // 403 : connecté mais rôle insuffisant
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json");
+                    response.setCharacterEncoding("UTF-8");
+                    response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"Accès refusé : droits insuffisants\"}");
+                }));
 
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register", "/auth/register/lecteur").permitAll()
+                // Routes publiques : connexion et inscription d'un lecteur
+                .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register/lecteur").permitAll()
+                // Créer un compte en choisissant son rôle : réservé à l'ADMIN
+                .requestMatchers(HttpMethod.POST, "/auth/register").hasRole("ADMIN")
+                // Livres et catégories : lecture pour tout utilisateur connecté (LECTEUR ou ADMIN)
+                .requestMatchers(HttpMethod.GET, "/livres/**", "/categories/**").hasAnyRole("ADMIN", "LECTEUR")
+                // Livres et catégories : création, modification, suppression réservées à l'ADMIN
+                .requestMatchers("/livres/**", "/categories/**").hasRole("ADMIN")
+                // Tout le reste : il suffit d'être connecté
                 .anyRequest().authenticated()
         );
 

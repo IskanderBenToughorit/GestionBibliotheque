@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -47,8 +48,9 @@ class AuthControllerTest {
                 }
                 """;
 
-        // 201 Created
+        // 201 Created (seul un ADMIN peut créer un compte avec un rôle)
         mockMvc.perform(post("/auth/register")
+                        .with(user("admin").roles("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerBody))
                 .andExpect(status().isCreated())
@@ -56,6 +58,7 @@ class AuthControllerTest {
 
         // 409 Conflict (username déjà utilisé)
         mockMvc.perform(post("/auth/register")
+                        .with(user("admin").roles("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerBody))
                 .andExpect(status().isConflict())
@@ -70,6 +73,7 @@ class AuthControllerTest {
                 }
                 """;
         mockMvc.perform(post("/auth/register")
+                        .with(user("admin").roles("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidBody))
                 .andExpect(status().isBadRequest())
@@ -158,7 +162,7 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty());
     }
-    
+
     @Test
     void loginReturnsTokenUsernameAndRole() throws Exception {
         String registerLecteurBody = """
