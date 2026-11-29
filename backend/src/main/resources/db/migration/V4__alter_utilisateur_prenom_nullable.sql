@@ -1,0 +1,1 @@
+ALTER TABLE utilisateur MODIFY COLUMN prenom VARCHAR(255) NULL;
