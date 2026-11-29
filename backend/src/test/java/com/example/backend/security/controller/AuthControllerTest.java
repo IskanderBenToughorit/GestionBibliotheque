@@ -158,4 +158,40 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty());
     }
+    
+    @Test
+    void loginReturnsTokenUsernameAndRole() throws Exception {
+        String registerLecteurBody = """
+                {
+                  "nom": "Karimi",
+                  "email": "lecteur.test@email.com",
+                  "motDePasse": "secret123"
+                }
+                """;
+        mockMvc.perform(post("/auth/register/lecteur")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerLecteurBody))
+                .andExpect(status().isCreated());
+
+        String loginBody = """
+                {
+                  "username": "lecteur.test@email.com",
+                  "password": "secret123"
+                }
+                """;
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.username").value("lecteur.test@email.com"))
+                .andExpect(jsonPath("$.role").value("LECTEUR"));
+    }
+
+    @Test
+    void invalidTokenReturns401() throws Exception {
+        mockMvc.perform(get("/livres")
+                        .header("Authorization", "Bearer faux.token.ici"))
+                .andExpect(status().isUnauthorized());
+    }
 }

@@ -47,8 +47,9 @@ public class AuthController {
 
         UserDetails user = appUserDetailsService.loadUserByUsername(request.getUsername());
         String token = jwtUtil.generateToken(user);
+        String role = user.getAuthorities().iterator().next().getAuthority().replace("ROLE_", "");
 
-        return ResponseEntity.ok(new AuthResponse(token));
+        return ResponseEntity.ok(new AuthResponse(token, user.getUsername(), role));
     }
 
     @PostMapping("/register")
