@@ -142,6 +142,23 @@ public class EmpruntService {
                 .toList();
     }
 
+        // US13 : l'historique du lecteur connecté (identifié par son email), avec filtre facultatif
+    //   statut = EN_COURS  → livres pas encore rendus
+    //   statut = RETOURNE  → livres rendus
+    public List<EmpruntResponse> getMesEmprunts(String emailUtilisateur, String statut) {
+        StatutEmprunt filtreStatut = parserStatut(statut);
+
+        Utilisateur utilisateur = utilisateurRepository.findByEmail(emailUtilisateur)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Utilisateur introuvable avec l'email : " + emailUtilisateur));
+
+        return empruntRepository.findByUtilisateurIdOrderByDateEmpruntDesc(utilisateur.getId())
+                .stream()
+                .filter(e -> filtreStatut == null || correspondAuStatut(e, filtreStatut))
+                .map(this::toResponse)
+                .toList();
+    }    
+    
     // Transforme le texte du filtre en StatutEmprunt (400 si la valeur n'existe pas)
     private StatutEmprunt parserStatut(String statut) {
         if (statut == null || statut.isBlank()) {

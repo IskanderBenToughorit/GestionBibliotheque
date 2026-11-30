@@ -36,6 +36,15 @@ public class EmpruntController {
         return ResponseEntity.ok(empruntService.getTousLesEmprunts(statut, retard));
     }
 
+    // GET /emprunts/mes-emprunts                   → mon historique (LECTEUR)
+    // GET /emprunts/mes-emprunts?statut=RETOURNE   → filtrer par statut
+    @GetMapping("/mes-emprunts")
+    public ResponseEntity<List<EmpruntResponse>> getMesEmprunts(
+            Authentication authentication,
+            @RequestParam(required = false) String statut) {
+        return ResponseEntity.ok(empruntService.getMesEmprunts(authentication.getName(), statut));
+    }
+    
     // POST /emprunts → emprunter un livre (lecteur connecté)
     @PostMapping
     public ResponseEntity<EmpruntResponse> emprunter(

@@ -24,4 +24,8 @@ public interface EmpruntRepository extends JpaRepository<Emprunt, Long> {
 
     // US18 : tous les emprunts, du plus récent au plus ancien
     List<Emprunt> findAllByOrderByDateEmpruntDesc();
+
+    // US13 : l'historique d'un utilisateur, du plus récent au plus ancien
+    // (pour l'ordre inverse, remplace Desc par Asc dans le nom de la méthode)
+    List<Emprunt> findByUtilisateurIdOrderByDateEmpruntDesc(Long utilisateurId);
 }
