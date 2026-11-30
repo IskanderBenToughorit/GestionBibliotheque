@@ -22,4 +22,10 @@ public interface LivreRepository extends JpaRepository<Livre, Long> {
                            @Param("auteur") String auteur,
                            @Param("categorie") String categorie,
                            @Param("disponible") Boolean disponible);
+
+    // Vérifier si un ISBN existe déjà (création)
+    boolean existsByIsbn(String isbn);
+
+    // Vérifier si un AUTRE livre porte déjà cet ISBN (modification)
+    boolean existsByIsbnAndIdNot(String isbn, Long id);
 }

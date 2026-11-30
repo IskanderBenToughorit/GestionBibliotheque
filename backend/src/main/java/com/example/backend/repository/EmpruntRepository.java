@@ -18,4 +18,7 @@ public interface EmpruntRepository extends JpaRepository<Emprunt, Long> {
 
     // Trouver les emprunts d'un utilisateur
     List<Emprunt> findByUtilisateurId(Long utilisateurId);
+
+    // Vérifier si un livre a déjà un historique d'emprunts (avant suppression)
+    boolean existsByLivreId(Long livreId);
 }
