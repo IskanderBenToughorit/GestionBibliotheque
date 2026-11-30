@@ -11,6 +11,7 @@ public class EmpruntResponse {
     private LocalDate dateRetourPrevue;
     private LocalDate dateRetourEffective;
     private String statut;
+    private boolean enRetard;
 
     public EmpruntResponse() {
     }
@@ -69,5 +70,13 @@ public class EmpruntResponse {
 
     public void setStatut(String statut) {
         this.statut = statut;
+    }
+
+    public boolean isEnRetard() {
+        return enRetard;
+    }
+
+    public void setEnRetard(boolean enRetard) {
+        this.enRetard = enRetard;
     }
 }

@@ -8,12 +8,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/emprunts")
@@ -21,6 +25,16 @@ public class EmpruntController {
 
     @Autowired
     private EmpruntService empruntService;
+
+    // GET /emprunts                      → tous les emprunts (ADMIN)
+    // GET /emprunts?statut=RETOURNE      → filtrer par statut
+    // GET /emprunts?retard=true          → uniquement les retards
+    @GetMapping
+    public ResponseEntity<List<EmpruntResponse>> getTousLesEmprunts(
+            @RequestParam(required = false) String statut,
+            @RequestParam(required = false) Boolean retard) {
+        return ResponseEntity.ok(empruntService.getTousLesEmprunts(statut, retard));
+    }
 
     // POST /emprunts → emprunter un livre (lecteur connecté)
     @PostMapping

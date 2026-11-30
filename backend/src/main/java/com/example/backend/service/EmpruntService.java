@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class EmpruntService {
@@ -124,6 +125,53 @@ public class EmpruntService {
         return toResponse(emprunt);
     }
 
+    // US18 : liste de tous les emprunts (ADMIN), avec filtres facultatifs
+    //   statut = EN_COURS  → livres pas encore rendus (retards compris)
+    //   statut = RETOURNE  → livres rendus
+    //   statut = EN_RETARD → livres pas rendus après la date prévue
+    //   retard = true      → uniquement les emprunts en retard
+    //   retard = false     → uniquement les emprunts qui ne sont pas en retard
+    public List<EmpruntResponse> getTousLesEmprunts(String statut, Boolean retard) {
+        StatutEmprunt filtreStatut = parserStatut(statut);
+
+        return empruntRepository.findAllByOrderByDateEmpruntDesc()
+                .stream()
+                .filter(e -> filtreStatut == null || correspondAuStatut(e, filtreStatut))
+                .filter(e -> retard == null || estEnRetard(e) == retard)
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // Transforme le texte du filtre en StatutEmprunt (400 si la valeur n'existe pas)
+    private StatutEmprunt parserStatut(String statut) {
+        if (statut == null || statut.isBlank()) {
+            return null;
+        }
+        try {
+            return StatutEmprunt.valueOf(statut.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Statut invalide : \"" + statut
+                    + "\" (valeurs possibles : EN_COURS, RETOURNE, EN_RETARD)");
+        }
+    }
+
+    private boolean correspondAuStatut(Emprunt emprunt, StatutEmprunt filtre) {
+        return switch (filtre) {
+            case RETOURNE -> emprunt.getStatut() == StatutEmprunt.RETOURNE;
+            case EN_COURS -> emprunt.getStatut() != StatutEmprunt.RETOURNE;
+            case EN_RETARD -> estEnRetard(emprunt);
+        };
+    }
+
+    // Un emprunt est en retard s'il n'est pas retourné et que la date prévue est dépassée
+    private boolean estEnRetard(Emprunt emprunt) {
+        if (emprunt.getStatut() == StatutEmprunt.RETOURNE) {
+            return false;
+        }
+        return emprunt.getStatut() == StatutEmprunt.EN_RETARD
+                || emprunt.getDateRetourPrevue().isBefore(LocalDate.now());
+    }
+
     private EmpruntResponse toResponse(Emprunt emprunt) {
         EmpruntResponse dto = new EmpruntResponse();
         dto.setId(emprunt.getId());
@@ -133,6 +181,7 @@ public class EmpruntService {
         dto.setDateRetourPrevue(emprunt.getDateRetourPrevue());
         dto.setDateRetourEffective(emprunt.getDateRetourEffective());
         dto.setStatut(emprunt.getStatut().name());
+        dto.setEnRetard(estEnRetard(emprunt));
         return dto;
     }
 }

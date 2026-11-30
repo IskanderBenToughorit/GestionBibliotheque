@@ -85,6 +85,8 @@ public class SecurityConfig {
                 .requestMatchers("/livres/**", "/categories/**").hasRole("ADMIN")
                 // Emprunts : un lecteur peut emprunter, un admin peut aussi
                 .requestMatchers(HttpMethod.POST, "/emprunts").hasAnyRole("LECTEUR", "ADMIN")
+                // US18 : la liste complète des emprunts est réservée à l'ADMIN
+                .requestMatchers(HttpMethod.GET, "/emprunts").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/emprunts/**").hasAnyRole("LECTEUR", "ADMIN")
                 // Tout le reste : il suffit d'être connecté
                 .anyRequest().authenticated()

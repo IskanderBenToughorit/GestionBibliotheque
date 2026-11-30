@@ -21,4 +21,7 @@ public interface EmpruntRepository extends JpaRepository<Emprunt, Long> {
 
     // Vérifier si un livre a déjà un historique d'emprunts (avant suppression)
     boolean existsByLivreId(Long livreId);
+
+    // US18 : tous les emprunts, du plus récent au plus ancien
+    List<Emprunt> findAllByOrderByDateEmpruntDesc();
 }
