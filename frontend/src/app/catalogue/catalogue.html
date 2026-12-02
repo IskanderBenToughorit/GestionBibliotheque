@@ -1,0 +1,166 @@
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-book"></i> Catalogue des Livres</h2>
+    <span class="badge bg-secondary fs-6">{{ livres.length }} livre(s) trouvé(s)</span>
+  </div>
+
+  <!-- Barre de recherche et Filtres -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <form (ngSubmit)="rechercher()">
+        <div class="row g-3">
+          <!-- Mot-clé -->
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Recherche par mot-clé</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Titre ou auteur..."
+                [(ngModel)]="motCle"
+                name="motCle"
+              />
+            </div>
+          </div>
+
+          <!-- Auteur -->
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Auteur</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Ex: Camus, Orwell..."
+              [(ngModel)]="auteur"
+              name="auteur"
+            />
+          </div>
+
+          <!-- Catégorie -->
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Catégorie</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Ex: Roman, Informatique..."
+              [(ngModel)]="categorie"
+              name="categorie"
+            />
+          </div>
+
+          <!-- Disponibilité -->
+          <div class="col-md-2">
+            <label class="form-label fw-bold">Disponibilité</label>
+            <select
+              class="form-select"
+              [(ngModel)]="disponibleOption"
+              name="disponibleOption"
+            >
+              <option value="tous">Tous</option>
+              <option value="oui">Disponibles</option>
+              <option value="non">Indisponibles</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="reinitialiser()"
+          >
+            Réinitialiser
+          </button>
+          <button type="submit" class="btn btn-primary">
+            Filtrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  @if (chargement) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2 text-muted">Recherche des livres en cours...</p>
+    </div>
+  }
+
+  <!-- Message d'erreur -->
+  @if (erreurMessage && !chargement) {
+    <div class="alert alert-danger" role="alert">
+      {{ erreurMessage }}
+    </div>
+  }
+
+  <!-- Liste des livres sous forme de cartes -->
+  @if (!chargement && livres.length > 0) {
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      @for (livre of livres; track livre.id) {
+        <div class="col">
+          <div class="card h-100 shadow-sm border-0 book-card">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge bg-info text-dark">{{ livre.categorie || 'Non classé' }}</span>
+                @if (livre.disponible && livre.disponibles > 0) {
+                  <span class="badge bg-success">Disponible</span>
+                } @else {
+                  <span class="badge bg-danger">Indisponible</span>
+                }
+              </div>
+
+              <h5 class="card-title text-primary mb-1">
+                <a [routerLink]="['/livres', livre.id]" class="text-decoration-none text-primary">
+                  {{ livre.titre }}
+                </a>
+              </h5>
+              <h6 class="card-subtitle text-muted mb-3">par {{ livre.auteur }}</h6>
+
+              <p class="card-text small text-secondary mb-3">
+                <strong>ISBN :</strong> {{ livre.isbn }}
+              </p>
+
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-muted d-block">Stock disponible</small>
+                  <span class="fw-bold fs-6" [class.text-success]="livre.disponibles > 0" [class.text-danger]="livre.disponibles === 0">
+                    {{ livre.disponibilite }}
+                  </span>
+                </div>
+
+                <div class="btn-group">
+                  <a [routerLink]="['/livres', livre.id]" class="btn btn-sm btn-outline-secondary">
+                    Détail
+                  </a>
+                  @if (isLecteur) {
+                    <button
+                      class="btn btn-sm btn-primary"
+                      [disabled]="!livre.disponible || livre.disponibles <= 0"
+                      (click)="emprunter(livre)"
+                    >
+                      Emprunter
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Aucun résultat -->
+  @if (!chargement && livres.length === 0 && !erreurMessage) {
+    <div class="text-center my-5 py-5 bg-light rounded-3">
+      <h4 class="text-muted">Aucun livre trouvé</h4>
+      <p class="text-secondary">Essayez d'ajuster vos critères de recherche ou filtres.</p>
+      <button class="btn btn-outline-primary btn-sm" (click)="reinitialiser()">
+        Voir tous les livres
+      </button>
+    </div>
+  }
+</div>

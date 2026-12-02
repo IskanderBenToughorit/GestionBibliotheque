@@ -17,6 +17,8 @@ public class RegisterLecteurRequest {
     @Size(min = 6, message = "Le mot de passe doit contenir au moins 6 caractères")
     private String motDePasse;
 
+    private String tel;
+
     public String getNom() {
         return nom;
     }
@@ -39,5 +41,13 @@ public class RegisterLecteurRequest {
 
     public void setMotDePasse(String motDePasse) {
         this.motDePasse = motDePasse;
+    }
+
+    public String getTel() {
+        return tel;
+    }
+
+    public void setTel(String tel) {
+        this.tel = tel;
     }
 }

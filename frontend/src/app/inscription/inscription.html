@@ -5,16 +5,20 @@
     </div>
     <form (ngSubmit)="onSubmit()" #inscriptionForm="ngForm">
       <div class="mb-3">
-        <label class="form-label">Nom</label>
-        <input type="text" class="form-control" name="nom" [(ngModel)]="request.nom" required>
+        <label class="form-label">Nom complet</label>
+        <input type="text" class="form-control" name="nom" [(ngModel)]="request.nom" required placeholder="Entrez votre nom complet">
       </div>
       <div class="mb-3">
         <label class="form-label">Email</label>
-        <input type="email" class="form-control" name="email" [(ngModel)]="request.email" required email>
+        <input type="email" class="form-control" name="email" [(ngModel)]="request.email" required email placeholder="Entrez votre email">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Numéro de téléphone</label>
+        <input type="tel" class="form-control" name="tel" [(ngModel)]="request.tel" required placeholder="Ex: 22334455">
       </div>
       <div class="mb-3">
         <label class="form-label">Mot de passe</label>
-        <input type="password" class="form-control" name="motDePasse" [(ngModel)]="request.motDePasse" required minlength="6">
+        <input type="password" class="form-control" name="motDePasse" [(ngModel)]="request.motDePasse" required minlength="6" placeholder="6 caractères minimum">
       </div>
       <button type="submit" class="btn btn-primary w-100" [disabled]="inscriptionForm.invalid">S'inscrire</button>
     </form>

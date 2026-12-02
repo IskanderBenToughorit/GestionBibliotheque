@@ -1,0 +1,112 @@
+<div class="container my-4">
+  <div class="mb-3">
+    <a routerLink="/catalogue" class="btn btn-outline-secondary btn-sm">
+      &larr; Retour au catalogue
+    </a>
+  </div>
+
+  @if (chargement) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2 text-muted">Chargement du détail du livre...</p>
+    </div>
+  }
+
+  @if (erreurMessage && !chargement) {
+    <div class="alert alert-danger" role="alert">
+      {{ erreurMessage }}
+    </div>
+  }
+
+  @if (!chargement && livre) {
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <div class="row">
+          <div class="col-md-8">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-info text-dark fs-6">{{ livre.categorie || 'Non classé' }}</span>
+              @if (livre.disponible && livre.quantiteDisponible > 0) {
+                <span class="badge bg-success fs-6">En stock</span>
+              } @else {
+                <span class="badge bg-danger fs-6">Rupture de stock</span>
+              }
+            </div>
+
+            <h2 class="card-title text-primary mb-1">{{ livre.titre }}</h2>
+            <h5 class="text-muted mb-4">Auteur : <span class="text-dark">{{ livre.auteur }}</span></h5>
+
+            <div class="mb-4">
+              <h6 class="fw-bold text-secondary text-uppercase small">Résumé de l'œuvre</h6>
+              <p class="card-text fs-6 lh-base bg-light p-3 rounded-3">
+                {{ livre.resume || 'Aucun résumé disponible pour ce livre.' }}
+              </p>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6">
+                <div class="p-3 border rounded-3 bg-white">
+                  <small class="text-muted d-block">Numéro ISBN</small>
+                  <span class="fw-semibold">{{ livre.isbn }}</span>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="p-3 border rounded-3 bg-white">
+                  <small class="text-muted d-block">Disponibilité immédiate</small>
+                  <span class="fw-bold fs-5" [class.text-success]="livre.quantiteDisponible > 0" [class.text-danger]="livre.quantiteDisponible === 0">
+                    {{ livre.disponibilite }}
+                  </span>
+                  <small class="text-muted ms-1">exemplaire(s)</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 border-start d-flex flex-column justify-content-center align-items-center p-4 bg-light rounded-end">
+            @if (isLecteur) {
+              <div class="text-center mb-3">
+                <i class="bi bi-journal-bookmark fs-1 text-primary"></i>
+                <h5 class="mt-2">Emprunter cet ouvrage</h5>
+                <p class="small text-muted">
+                  Durée d'emprunt : 14 jours.<br>
+                  La date de retour sera enregistrée dans votre espace personnel.
+                </p>
+              </div>
+
+              <button
+                class="btn btn-primary btn-lg w-100 shadow-sm"
+                [disabled]="!livre.disponible || livre.quantiteDisponible <= 0 || enCoursEmprunt"
+                (click)="emprunter()"
+              >
+                @if (enCoursEmprunt) {
+                  <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                  Emprunt en cours...
+                } @else {
+                  <i class="bi bi-check2-circle me-1"></i> Emprunter ce livre
+                }
+              </button>
+
+              @if (!livre.disponible || livre.quantiteDisponible <= 0) {
+                <small class="text-danger mt-2 text-center">
+                  Ce livre n'est actuellement plus disponible au prêt.
+                </small>
+              }
+            } @else {
+              <div class="text-center">
+                <i class="bi bi-shield-lock fs-1 text-secondary"></i>
+                <h5 class="mt-2">Mode Administrateur</h5>
+                <p class="small text-muted mb-3">
+                  Les administrateurs ne peuvent pas emprunter de livres.
+                </p>
+                <a routerLink="/admin/livres" class="btn btn-outline-primary btn-sm">
+                  Gérer le catalogue
+                </a>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

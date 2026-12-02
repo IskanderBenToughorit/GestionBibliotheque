@@ -5,6 +5,7 @@ public class AuthResponse {
     private String token;
     private String username;
     private String role;
+    private String nomComplet;
 
     public AuthResponse() {
     }
@@ -17,6 +18,13 @@ public class AuthResponse {
         this.token = token;
         this.username = username;
         this.role = role;
+    }
+
+    public AuthResponse(String token, String username, String role, String nomComplet) {
+        this.token = token;
+        this.username = username;
+        this.role = role;
+        this.nomComplet = nomComplet;
     }
 
     public String getToken() {
@@ -41,5 +49,13 @@ public class AuthResponse {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getNomComplet() {
+        return nomComplet;
+    }
+
+    public void setNomComplet(String nomComplet) {
+        this.nomComplet = nomComplet;
     }
 }

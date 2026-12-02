@@ -12,7 +12,7 @@ import { RegisterLecteurRequest } from '../model/auth';
   styleUrl: './inscription.css'
 })
 export class Inscription {
-  request: RegisterLecteurRequest = { nom: '', email: '', motDePasse: '' };
+  request: RegisterLecteurRequest = { nom: '', email: '', motDePasse: '', tel: '' };
 
   constructor(
     private auth: AuthService,

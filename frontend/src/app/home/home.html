@@ -1,4 +1,507 @@
-<div class="home-container">
-  <h2>Bienvenue sur la Gestion de Bibliothèque</h2>
-  <p>Vous êtes connecté.</p>
+<div class="container my-4">
+  <!-- En-tête commun du tableau de bord -->
+  <div class="p-4 mb-4 rounded-3 shadow-sm dashboard-banner"
+       [class.banner-admin]="isAdmin"
+       [class.banner-lecteur]="!isAdmin">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge"
+                [class.bg-warning]="isAdmin"
+                [class.text-dark]="isAdmin"
+                [class.bg-light]="!isAdmin"
+                [class.text-primary]="!isAdmin">
+            <i class="bi me-1" [class.bi-shield-lock-fill]="isAdmin" [class.bi-person-badge]="!isAdmin"></i>
+            Espace {{ roleLabel }}
+          </span>
+        </div>
+        <h2 class="fw-bold mb-1">Bonjour, {{ username }}</h2>
+        <p class="mb-0 opacity-75">
+          @if (isAdmin) {
+            Vue globale sur le catalogue, l'état des stocks et la supervision des emprunts.
+          } @else {
+            Suivez vos emprunts en cours, vos retours et découvrez les ouvrages disponibles.
+          }
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chargement -->
+  @if (chargement) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2 text-muted">Chargement de votre tableau de bord...</p>
+    </div>
+  }
+
+  <!-- Erreur -->
+  @if (erreurMessage && !chargement) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-octagon me-2"></i>{{ erreurMessage }}
+    </div>
+  }
+
+  <!-- ========================================================= -->
+  <!-- TABLEAU DE BORD ADMINISTRATEUR                             -->
+  <!-- ========================================================= -->
+  @if (!chargement && isAdmin) {
+    <!-- KPIs Admin -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100 kpi-card border-start border-4 border-primary">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted text-uppercase fw-semibold">Catalogue</small>
+                <h3 class="fw-bold text-primary mb-0 mt-1">{{ totalTitres }}</h3>
+                <small class="text-secondary">{{ totalCategories }} catégorie(s)</small>
+              </div>
+              <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-book fs-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100 kpi-card border-start border-4 border-success">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted text-uppercase fw-semibold">Stock disponible</small>
+                <h3 class="fw-bold text-success mb-0 mt-1">{{ totalDisponibles }} / {{ totalExemplaires }}</h3>
+                <small class="text-secondary">{{ livresRupture.length }} titre(s) épuisé(s)</small>
+              </div>
+              <div class="kpi-icon bg-success bg-opacity-10 text-success">
+                <i class="bi bi-box-seam fs-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100 kpi-card border-start border-4 border-info">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted text-uppercase fw-semibold">Emprunts en cours</small>
+                <h3 class="fw-bold text-info mb-0 mt-1">{{ adminEmpruntsEnCours.length }}</h3>
+                <small class="text-secondary">{{ adminEmpruntsRetournesCount }} déjà retourné(s)</small>
+              </div>
+              <div class="kpi-icon bg-info bg-opacity-10 text-info">
+                <i class="bi bi-arrow-left-right fs-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100 kpi-card border-start border-4 border-danger">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted text-uppercase fw-semibold">Retards critiques</small>
+                <h3 class="fw-bold mb-0 mt-1" [class.text-danger]="adminEmpruntsEnRetard.length > 0" [class.text-muted]="adminEmpruntsEnRetard.length === 0">
+                  {{ adminEmpruntsEnRetard.length }}
+                </h3>
+                <small class="text-secondary">
+                  {{ adminEmpruntsEnRetard.length > 0 ? 'Action requise' : 'Aucun retard' }}
+                </small>
+              </div>
+              <div class="kpi-icon bg-danger bg-opacity-10 text-danger">
+                <i class="bi bi-exclamation-triangle fs-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions rapides Admin -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <a routerLink="/admin/livres" class="card text-decoration-none shadow-sm border-0 h-100 action-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="action-icon bg-primary text-white">
+              <i class="bi bi-journal-plus fs-4"></i>
+            </div>
+            <div>
+              <h5 class="card-title text-dark mb-1">Gestion des Livres</h5>
+              <p class="card-text small text-muted mb-0">Ajouter, modifier, supprimer des ouvrages et gérer le stock.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-3">
+        <a routerLink="/admin/categories" class="card text-decoration-none shadow-sm border-0 h-100 action-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="action-icon bg-info text-white">
+              <i class="bi bi-tags-fill fs-4"></i>
+            </div>
+            <div>
+              <h5 class="card-title text-dark mb-1">Catégories</h5>
+              <p class="card-text small text-muted mb-0">Ajouter, modifier ou supprimer les catégories vides.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-3">
+        <a routerLink="/admin/emprunts" class="card text-decoration-none shadow-sm border-0 h-100 action-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="action-icon bg-danger text-white">
+              <i class="bi bi-shield-check fs-4"></i>
+            </div>
+            <div>
+              <h5 class="card-title text-dark mb-1">Supervision Emprunts</h5>
+              <p class="card-text small text-muted mb-0">Suivre les prêts, filtrer les retards et forcer les retours.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-3">
+        <a routerLink="/catalogue" class="card text-decoration-none shadow-sm border-0 h-100 action-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="action-icon bg-secondary text-white">
+              <i class="bi bi-search fs-4"></i>
+            </div>
+            <div>
+              <h5 class="card-title text-dark mb-1">Consulter le Catalogue</h5>
+              <p class="card-text small text-muted mb-0">Rechercher et filtrer les livres comme les lecteurs.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Tableaux de suivi Admin -->
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-bold">
+              @if (adminEmpruntsEnRetard.length > 0) {
+                <i class="bi bi-exclamation-circle-fill text-danger me-2"></i>Emprunts en retard à traiter
+              } @else {
+                <i class="bi bi-clock-history text-primary me-2"></i>Emprunts en cours récents
+              }
+            </h5>
+            <a routerLink="/admin/emprunts" class="btn btn-sm btn-outline-primary">Voir tout</a>
+          </div>
+          <div class="card-body p-0">
+            @if (adminEmpruntsPrioritaires.length > 0) {
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Lecteur</th>
+                      <th>Livre</th>
+                      <th>Retour prévu</th>
+                      <th>Statut</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (emprunt of adminEmpruntsPrioritaires; track emprunt.id) {
+                      <tr [class.table-danger]="emprunt.enRetard && emprunt.statut !== 'RETOURNE'">
+                        <td class="fw-semibold">{{ emprunt.nomUtilisateur }}</td>
+                        <td class="text-primary">{{ emprunt.titreLivre }}</td>
+                        <td>{{ emprunt.dateRetourPrevue }}</td>
+                        <td>
+                          @if (emprunt.enRetard) {
+                            <span class="badge bg-danger">En retard</span>
+                          } @else {
+                            <span class="badge bg-primary">En cours</span>
+                          }
+                        </td>
+                        <td class="text-end">
+                          <button
+                            class="btn btn-sm btn-outline-success"
+                            [disabled]="enCoursActionId === emprunt.id"
+                            (click)="retournerEmprunt(emprunt)"
+                          >
+                            @if (enCoursActionId === emprunt.id) {
+                              <span class="spinner-border spinner-border-sm me-1"></span>
+                            }
+                            Forcer retour
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="p-4 text-center text-muted">
+                <i class="bi bi-check-circle fs-3 text-success d-block mb-2"></i>
+                Aucun emprunt en cours ou en retard pour le moment.
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-bold">
+              <i class="bi bi-exclamation-diamond text-warning me-2"></i>Ruptures de stock
+            </h5>
+            <a routerLink="/admin/livres" class="btn btn-sm btn-outline-secondary">Gérer</a>
+          </div>
+          <div class="card-body">
+            @if (livresRupture.length > 0) {
+              <ul class="list-group list-group-flush">
+                @for (livre of livresRupture.slice(0, 5); track livre.id) {
+                  <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                      <div class="fw-semibold">{{ livre.titre }}</div>
+                      <small class="text-muted">{{ livre.auteur }}</small>
+                    </div>
+                    <span class="badge bg-danger">{{ livre.disponibilite }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="text-center text-muted py-4">
+                <i class="bi bi-check2-all fs-3 text-success d-block mb-2"></i>
+                Tous les livres du catalogue ont au moins un exemplaire disponible.
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================= -->
+  <!-- TABLEAU DE BORD LECTEUR                                   -->
+  <!-- ========================================================= -->
+  @if (!chargement && isLecteur) {
+    <!-- KPIs Lecteur -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100 kpi-card border-start border-4 border-primary">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <small class="text-muted text-uppercase fw-semibold">Emprunts actifs</small>
+                <h3 class="fw-bold text-primary mb-0 mt-1">{{ lecteurEmpruntsActifs.length }} / {{ quotaMax }}</h3>
+              </div>
+              <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-book-half fs-4"></i>
+              </div>
+            </div>
+            <div class="progress" style="height: 6px;">
+              <div
+                class="progress-bar"
+                [class.bg-primary]="lecteurEmpruntsActifs.length < quotaMax"
+                [class.bg-warning]="lecteurEmpruntsActifs.length >= quotaMax"
+                [style.width.%]="quotaPourcentage"
+              ></div>
+            </div>
+            <small class="text-secondary d-block mt-1">
+              {{ quotaMax - lecteurEmpruntsActifs.length > 0
+                ? (quotaMax - lecteurEmpruntsActifs.length) + ' emprunt(s) restant(s)'
+                : 'Quota maximum atteint' }}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100 kpi-card border-start border-4 border-danger">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted text-uppercase fw-semibold">En retard</small>
+                <h3 class="fw-bold mb-0 mt-1" [class.text-danger]="lecteurEmpruntsEnRetard.length > 0" [class.text-success]="lecteurEmpruntsEnRetard.length === 0">
+                  {{ lecteurEmpruntsEnRetard.length }}
+                </h3>
+                <small class="text-secondary">
+                  {{ lecteurEmpruntsEnRetard.length > 0 ? 'À retourner rapidement' : 'Tout est à jour' }}
+                </small>
+              </div>
+              <div class="kpi-icon bg-danger bg-opacity-10 text-danger">
+                <i class="bi bi-alarm fs-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100 kpi-card border-start border-4 border-success">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted text-uppercase fw-semibold">Livres rendus</small>
+                <h3 class="fw-bold text-success mb-0 mt-1">{{ lecteurEmpruntsRetournesCount }}</h3>
+                <small class="text-secondary">Historique complété</small>
+              </div>
+              <div class="kpi-icon bg-success bg-opacity-10 text-success">
+                <i class="bi bi-check-circle fs-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100 kpi-card border-start border-4 border-info">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted text-uppercase fw-semibold">Catalogue</small>
+                <h3 class="fw-bold text-info mb-0 mt-1">{{ livresDisponiblesCount }} / {{ totalTitres }}</h3>
+                <small class="text-secondary">Titres disponibles</small>
+              </div>
+              <div class="kpi-icon bg-info bg-opacity-10 text-info">
+                <i class="bi bi-collection fs-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions rapides Lecteur -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <a routerLink="/catalogue" class="card text-decoration-none shadow-sm border-0 h-100 action-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="action-icon bg-primary text-white">
+              <i class="bi bi-search fs-4"></i>
+            </div>
+            <div>
+              <h5 class="card-title text-dark mb-1">Parcourir le Catalogue</h5>
+              <p class="card-text small text-muted mb-0">Rechercher par titre, auteur, catégorie et emprunter un livre.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-6">
+        <a routerLink="/mon-espace" class="card text-decoration-none shadow-sm border-0 h-100 action-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="action-icon bg-success text-white">
+              <i class="bi bi-person-lines-fill fs-4"></i>
+            </div>
+            <div>
+              <h5 class="card-title text-dark mb-1">Mon Espace & Historique</h5>
+              <p class="card-text small text-muted mb-0">Consulter tous mes emprunts et enregistrer mes retours.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mes emprunts en cours & Suggestions -->
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-bold">
+              <i class="bi bi-journal-bookmark text-primary me-2"></i>Mes emprunts en cours
+            </h5>
+            <a routerLink="/mon-espace" class="btn btn-sm btn-outline-primary">Historique complet</a>
+          </div>
+          <div class="card-body p-0">
+            @if (lecteurEmpruntsActifs.length > 0) {
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Livre</th>
+                      <th>Date retour prévue</th>
+                      <th>Statut</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (emprunt of lecteurEmpruntsActifs; track emprunt.id) {
+                      <tr [class.table-warning]="emprunt.enRetard">
+                        <td class="fw-semibold text-primary">{{ emprunt.titreLivre }}</td>
+                        <td>
+                          <span [class.text-danger]="emprunt.enRetard" [class.fw-bold]="emprunt.enRetard">
+                            {{ emprunt.dateRetourPrevue }}
+                          </span>
+                        </td>
+                        <td>
+                          @if (emprunt.enRetard) {
+                            <span class="badge bg-danger">En retard</span>
+                          } @else {
+                            <span class="badge bg-primary">En cours</span>
+                          }
+                        </td>
+                        <td class="text-end">
+                          <button
+                            class="btn btn-sm btn-outline-success"
+                            [disabled]="enCoursActionId === emprunt.id"
+                            (click)="retournerEmprunt(emprunt)"
+                          >
+                            @if (enCoursActionId === emprunt.id) {
+                              <span class="spinner-border spinner-border-sm me-1"></span>
+                            }
+                            Retourner
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="p-4 text-center text-muted">
+                <i class="bi bi-book fs-3 text-primary d-block mb-2"></i>
+                Vous n'avez aucun emprunt en cours.
+                <div class="mt-2">
+                  <a routerLink="/catalogue" class="btn btn-sm btn-primary">Emprunter un livre</a>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-bold">
+              <i class="bi bi-stars text-warning me-2"></i>Disponibles dès maintenant
+            </h5>
+            <a routerLink="/catalogue" class="btn btn-sm btn-outline-secondary">Catalogue</a>
+          </div>
+          <div class="card-body">
+            @if (livresSuggeres.length > 0) {
+              <div class="list-group list-group-flush">
+                @for (livre of livresSuggeres; track livre.id) {
+                  <a [routerLink]="['/livres', livre.id]"
+                     class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                      <div class="fw-semibold text-primary">{{ livre.titre }}</div>
+                      <small class="text-muted">{{ livre.auteur }} &bull; {{ livre.categorie || 'Non classé' }}</small>
+                    </div>
+                    <span class="badge bg-success">{{ livre.disponibilite }}</span>
+                  </a>
+                }
+              </div>
+            } @else {
+              <div class="text-center text-muted py-4">
+                Aucun livre disponible actuellement.
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
 </div>

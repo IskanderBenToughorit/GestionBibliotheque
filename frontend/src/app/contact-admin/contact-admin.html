@@ -1,0 +1,88 @@
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-headset text-primary me-2"></i>Détails de l'Administrateur</h2>
+    <a routerLink="/home" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Tableau de bord
+    </a>
+  </div>
+
+  <p class="text-muted mb-4">
+    Retrouvez ici les coordonnées des administrateurs de la bibliothèque pour toute demande d'assistance ou question concernant vos emprunts.
+  </p>
+
+  @if (chargement) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2 text-muted">Chargement des informations administrateur...</p>
+    </div>
+  }
+
+  @if (erreurMessage && !chargement) {
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-octagon me-2"></i>{{ erreurMessage }}
+    </div>
+  }
+
+  @if (!chargement && admins.length > 0) {
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+      @for (admin of admins; track admin.id) {
+        <div class="col">
+          <div class="card shadow-sm border-0 h-100 admin-card">
+            <div class="card-header bg-primary text-white p-3 d-flex align-items-center gap-3">
+              <div class="avatar-circle bg-white text-primary fw-bold fs-5">
+                {{ (admin.nom || 'A').charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <h5 class="mb-0 fw-bold">
+                  {{ admin.prenom ? admin.prenom + ' ' + admin.nom : admin.nom }}
+                </h5>
+                <span class="badge bg-warning text-dark mt-1">
+                  <i class="bi bi-shield-lock-fill me-1"></i>Administrateur
+                </span>
+              </div>
+            </div>
+
+            <div class="card-body p-4">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="info-icon bg-primary bg-opacity-10 text-primary">
+                  <i class="bi bi-envelope-fill"></i>
+                </div>
+                <div>
+                  <small class="text-muted d-block">Email / Identifiant</small>
+                  <a [href]="'mailto:' + admin.username" class="fw-semibold text-decoration-none">
+                    {{ admin.username }}
+                  </a>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center gap-3">
+                <div class="info-icon bg-success bg-opacity-10 text-success">
+                  <i class="bi bi-telephone-fill"></i>
+                </div>
+                <div>
+                  <small class="text-muted d-block">Numéro de téléphone</small>
+                  @if (admin.tel) {
+                    <a [href]="'tel:' + admin.tel" class="fw-semibold text-decoration-none text-dark">
+                      {{ admin.tel }}
+                    </a>
+                  } @else {
+                    <span class="text-muted">Non renseigné</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!chargement && admins.length === 0 && !erreurMessage) {
+    <div class="text-center my-5 py-5 bg-light rounded-3">
+      <h4 class="text-muted">Aucun administrateur disponible</h4>
+      <p class="text-secondary">Aucune coordonnée d'administrateur n'a été trouvée.</p>
+    </div>
+  }
+</div>

@@ -83,13 +83,17 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/livres/**", "/categories/**").hasAnyRole("ADMIN", "LECTEUR")
                 // Livres et catégories : création, modification, suppression réservées à l'ADMIN
                 .requestMatchers("/livres/**", "/categories/**").hasRole("ADMIN")
-                // Emprunts : un lecteur peut emprunter, un admin peut aussi
-                .requestMatchers(HttpMethod.POST, "/emprunts").hasAnyRole("LECTEUR", "ADMIN")
+                // Emprunts : seul un LECTEUR peut emprunter (un ADMIN ne peut pas emprunter)
+                .requestMatchers(HttpMethod.POST, "/emprunts").hasRole("LECTEUR")
                 // US13 : l'historique personnel est réservé au LECTEUR
                 .requestMatchers(HttpMethod.GET, "/emprunts/mes-emprunts").hasRole("LECTEUR")
                 // US18 : la liste complète des emprunts est réservée à l'ADMIN
                 .requestMatchers(HttpMethod.GET, "/emprunts").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/emprunts/**").hasAnyRole("LECTEUR", "ADMIN")
+                // Détails des administrateurs : accessible aux lecteurs et admins
+                .requestMatchers(HttpMethod.GET, "/utilisateurs/admins").hasAnyRole("LECTEUR", "ADMIN")
+                // Gestion des utilisateurs et rôles : réservée à l'ADMIN
+                .requestMatchers("/utilisateurs/**").hasRole("ADMIN")
                 // Tout le reste : il suffit d'être connecté
                 .anyRequest().authenticated()
         );

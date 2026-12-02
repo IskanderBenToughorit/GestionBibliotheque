@@ -20,7 +20,7 @@ public class JwtUtil {
         return Jwts.builder()
                 .setSubject(user.getUsername())
                 .claim("role", user.getAuthorities().iterator().next().getAuthority())
-                .setExpiration(new Date(System.currentTimeMillis() + 86400000)) // 1 jour
+                .setExpiration(new Date(System.currentTimeMillis() + 3600000)) // 1 heur
                 .signWith(secretKey) // HS256 sécurisé
                 .compact();
     }

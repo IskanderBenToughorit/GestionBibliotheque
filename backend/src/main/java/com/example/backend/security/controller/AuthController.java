@@ -48,8 +48,13 @@ public class AuthController {
         UserDetails user = appUserDetailsService.loadUserByUsername(request.getUsername());
         String token = jwtUtil.generateToken(user);
         String role = user.getAuthorities().iterator().next().getAuthority().replace("ROLE_", "");
+        String nomComplet = utilisateurService.getProfil(user.getUsername()).getNom();
+        String prenom = utilisateurService.getProfil(user.getUsername()).getPrenom();
+        if (prenom != null && !prenom.isBlank()) {
+            nomComplet = prenom + " " + nomComplet;
+        }
 
-        return ResponseEntity.ok(new AuthResponse(token, user.getUsername(), role));
+        return ResponseEntity.ok(new AuthResponse(token, user.getUsername(), role, nomComplet));
     }
 
     @PostMapping("/register")

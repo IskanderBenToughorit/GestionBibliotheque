@@ -1,0 +1,313 @@
+﻿<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-book-half text-primary me-2"></i>Gestion des Livres & Stock</h2>
+    <button class="btn btn-primary" (click)="ouvrirModalCreation()">
+      <i class="bi bi-plus-circle me-1"></i> Nouveau Livre
+    </button>
+  </div>
+
+  <!-- Statistiques KPI -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 bg-primary text-white">
+        <div class="card-body">
+          <h6 class="card-title text-white-50">Titres au catalogue</h6>
+          <h3 class="fw-bold mb-0">{{ totalTitres }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 bg-secondary text-white">
+        <div class="card-body">
+          <h6 class="card-title text-white-50">Total Exemplaires</h6>
+          <h3 class="fw-bold mb-0">{{ totalExemplaires }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 bg-success text-white">
+        <div class="card-body">
+          <h6 class="card-title text-white-50">Exemplaires Disponibles</h6>
+          <h3 class="fw-bold mb-0">{{ totalDisponibles }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 bg-warning text-dark">
+        <div class="card-body">
+          <h6 class="card-title text-muted">Exemplaires Prêtés</h6>
+          <h3 class="fw-bold mb-0">{{ totalEmpruntes }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Rechercher par titre, auteur, ISBN ou catégorie..."
+              [(ngModel)]="rechercheTexte"
+            />
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end mt-2 mt-md-0 text-muted">
+          <span>{{ livresFiltres.length }} livre(s) trouvé(s)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  @if (chargement) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2 text-muted">Chargement du catalogue...</p>
+    </div>
+  }
+
+  <!-- Message d'erreur -->
+  @if (erreurMessage && !chargement) {
+    <div class="alert alert-danger" role="alert">
+      {{ erreurMessage }}
+    </div>
+  }
+
+  <!-- Tableau des livres -->
+  @if (!chargement && livresFiltres.length > 0) {
+    <div class="card shadow-sm border-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Titre</th>
+              <th scope="col">Auteur</th>
+              <th scope="col">Catégorie</th>
+              <th scope="col">ISBN</th>
+              <th scope="col" class="text-center">Disponibilité</th>
+              <th scope="col" class="text-center">Statut</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (livre of livresFiltres; track livre.id) {
+              <tr>
+                <td class="text-muted small">#{{ livre.id }}</td>
+                <td class="fw-bold text-primary">{{ livre.titre }}</td>
+                <td>{{ livre.auteur }}</td>
+                <td><span class="badge bg-info text-dark">{{ livre.categorie || '—' }}</span></td>
+                <td><code>{{ livre.isbn }}</code></td>
+                <td class="text-center">
+                  <span class="fw-bold" [class.text-success]="livre.disponibles > 0" [class.text-danger]="livre.disponibles === 0">
+                    {{ livre.disponibilite }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  @if (livre.disponible && livre.disponibles > 0) {
+                    <span class="badge bg-success">En stock</span>
+                  } @else {
+                    <span class="badge bg-danger">Épuisé</span>
+                  }
+                </td>
+                <td class="text-end">
+                  <div class="btn-group btn-group-sm">
+                    <button
+                      class="btn btn-outline-primary"
+                      title="Modifier"
+                      (click)="ouvrirModalEdition(livre)"
+                    >
+                      <i class="bi bi-pencil-square"></i>
+                    </button>
+                    <button
+                      class="btn btn-outline-danger"
+                      title="Supprimer"
+                      (click)="confirmerSuppression(livre)"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Aucun résultat -->
+  @if (!chargement && livresFiltres.length === 0 && !erreurMessage) {
+    <div class="text-center my-5 py-5 bg-light rounded-3">
+      <h4 class="text-muted">Aucun livre trouvé</h4>
+      <p class="text-secondary">Aucun ouvrage ne correspond à votre recherche.</p>
+    </div>
+  }
+</div>
+
+<!-- Modal Formulaire Livre (Création / Modification) -->
+@if (afficherModal) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">
+            <i class="bi" [class.bi-plus-circle]="!modeEdition" [class.bi-pencil-square]="modeEdition"></i>
+            {{ modeEdition ? 'Modifier le Livre' : 'Ajouter un Nouveau Livre' }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="fermerModal()"></button>
+        </div>
+
+        @if (chargementFormulaire && modeEdition) {
+          <div class="p-5 text-center">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2 text-muted">Récupération des détails...</p>
+          </div>
+        } @else {
+          <form (ngSubmit)="enregistrerLivre()">
+            <div class="modal-body p-4">
+              <div class="row g-3">
+                <!-- Titre -->
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Titre de l'ouvrage *</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formModel.titre"
+                    name="titre"
+                    placeholder="Ex: Le Petit Prince"
+                    required
+                  />
+                </div>
+
+                <!-- Auteur -->
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Auteur *</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formModel.auteur"
+                    name="auteur"
+                    placeholder="Ex: Antoine de Saint-Exupéry"
+                    required
+                  />
+                </div>
+
+                <!-- ISBN -->
+                <div class="col-md-4">
+                  <label class="form-label fw-bold">ISBN *</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="formModel.isbn"
+                    name="isbn"
+                    placeholder="Ex: 978-2070612758"
+                    required
+                  />
+                </div>
+
+                <!-- Catégorie -->
+                <div class="col-md-4">
+                  <label class="form-label fw-bold">Catégorie *</label>
+                  <select
+                    class="form-select"
+                    [(ngModel)]="formModel.categorieId"
+                    name="categorieId"
+                    required
+                  >
+                    @for (cat of categories; track cat.id) {
+                      <option [ngValue]="cat.id">{{ cat.nom }}</option>
+                    }
+                  </select>
+                </div>
+
+                <!-- Stock Total -->
+                <div class="col-md-4">
+                  <label class="form-label fw-bold">Stock Total *</label>
+                  <input
+                    type="number"
+                    min="0"
+                    class="form-control"
+                    [(ngModel)]="formModel.quantiteTotal"
+                    name="quantiteTotal"
+                    required
+                  />
+                  <small class="text-muted">Nombre total d'exemplaires</small>
+                </div>
+
+                <!-- Résumé -->
+                <div class="col-12">
+                  <label class="form-label fw-bold">Résumé / Synopsis</label>
+                  <textarea
+                    class="form-control"
+                    rows="3"
+                    [(ngModel)]="formModel.resume"
+                    name="resume"
+                    placeholder="Courte description de l'ouvrage..."
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer bg-light">
+              <button type="button" class="btn btn-outline-secondary" (click)="fermerModal()">
+                Annuler
+              </button>
+              <button type="submit" class="btn btn-primary" [disabled]="chargementFormulaire">
+                @if (chargementFormulaire) {
+                  <span class="spinner-border spinner-border-sm me-1"></span>
+                }
+                {{ modeEdition ? 'Enregistrer les modifications' : 'Créer le livre' }}
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal Confirmation Suppression -->
+@if (afficherModalSuppression && livreASupprimer) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmer la suppression
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="fermerModalSuppression()"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p>Êtes-vous sûr de vouloir supprimer définitivement le livre :</p>
+          <div class="p-3 bg-light rounded-3 border">
+            <strong class="text-primary">{{ livreASupprimer.titre }}</strong><br>
+            <span class="text-muted small">par {{ livreASupprimer.auteur }} (ISBN: {{ livreASupprimer.isbn }})</span>
+          </div>
+          <small class="text-danger d-block mt-3">
+            <i class="bi bi-info-circle me-1"></i>
+            Attention : si ce livre possède déjà des emprunts associés dans l'historique, la suppression sera refusée.
+          </small>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" (click)="fermerModalSuppression()">
+            Annuler
+          </button>
+          <button type="button" class="btn btn-danger" (click)="executerSuppression()">
+            <i class="bi bi-trash me-1"></i> Supprimer définitivement
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

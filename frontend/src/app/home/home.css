@@ -1,4 +1,44 @@
-.home-container {
-  text-align: center;
-  margin-top: 50px;
+.dashboard-banner {
+  color: #ffffff;
+}
+
+.banner-admin {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+.banner-lecteur {
+  background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+}
+
+.kpi-card {
+  border-radius: 0.75rem;
+}
+
+.kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-card {
+  border-radius: 0.75rem;
+  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.action-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+}
+
+.action-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

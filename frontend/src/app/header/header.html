@@ -1,9 +1,108 @@
 @if (auth.isLoggedIn()) {
-  <nav class="navbar navbar-dark bg-primary px-3">
-    <a class="navbar-brand" routerLink="/home">Bibliothèque</a>
-    <div class="d-flex align-items-center text-white">
-      <span class="me-3">{{ auth.getUsername() }} ({{ auth.getRole() }})</span>
-      <button class="btn btn-light btn-sm" (click)="logout()">Déconnexion</button>
+<nav class="navbar navbar-expand-lg navbar-dark menu-navbar px-3 py-2 shadow-sm">
+  <a class="navbar-brand fw-bold d-flex align-items-center gap-2 me-4" routerLink="/home" (click)="fermerMenu()">
+    <span class="brand-badge">📚</span>
+    <span>Bibliothèque</span>
+  </a>
+
+  <button class="navbar-toggler" type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOuvert"
+    aria-label="Basculer la navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" [class.show]="menuOuvert">
+    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-2 align-items-lg-center">
+      <li class="nav-item">
+        <a class="nav-link nav-pill-btn" routerLink="/home" routerLinkActive="active-menu-btn"
+          [routerLinkActiveOptions]="{ exact: true }" (click)="fermerMenu()">
+          <i class="bi bi-speedometer2 me-1"></i>
+          <span>Tableau de bord</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link nav-pill-btn" routerLink="/catalogue" routerLinkActive="active-menu-btn"
+          (click)="fermerMenu()">
+          <i class="bi bi-collection me-1"></i>
+          <span>Catalogue</span>
+        </a>
+      </li>
+      @if (auth.getRole() === 'ROLE_LECTEUR') {
+      <li class="nav-item">
+        <a class="nav-link nav-pill-btn" routerLink="/mon-espace" routerLinkActive="active-menu-btn"
+          (click)="fermerMenu()">
+          <i class="bi bi-journal-bookmark me-1"></i>
+          <span>Mon Espace</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link nav-pill-btn" routerLink="/contact-admin" routerLinkActive="active-menu-btn"
+          (click)="fermerMenu()">
+          <i class="bi bi-headset me-1"></i>
+          <span>Infos Admin</span>
+        </a>
+      </li>
+      }
+      @if (auth.getRole() === 'ROLE_ADMIN') {
+      <li class="nav-item">
+        <a class="nav-link nav-pill-btn nav-pill-admin" routerLink="/admin/livres" routerLinkActive="active-admin-btn"
+          (click)="fermerMenu()">
+          <i class="bi bi-book me-1"></i>
+          <span>Gestion Livres</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link nav-pill-btn nav-pill-admin" routerLink="/admin/categories"
+          routerLinkActive="active-admin-btn" (click)="fermerMenu()">
+          <i class="bi bi-tags me-1"></i>
+          <span>Catégories</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link nav-pill-btn nav-pill-admin" routerLink="/admin/emprunts" routerLinkActive="active-admin-btn"
+          (click)="fermerMenu()">
+          <i class="bi bi-shield-check me-1"></i>
+          <span>Supervision Emprunts</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link nav-pill-btn nav-pill-admin" routerLink="/admin/utilisateurs"
+          routerLinkActive="active-admin-btn" (click)="fermerMenu()">
+          <i class="bi bi-people me-1"></i>
+          <span>Utilisateurs</span>
+        </a>
+      </li>
+      }
+    </ul>
+
+    <!-- Menu déroulant Utilisateur (Profil & Déconnexion) -->
+    <div class="dropdown mt-2 mt-lg-0">
+      <button class="btn user-dropdown-btn dropdown-toggle d-flex align-items-center gap-2 rounded-pill px-3 py-1"
+        type="button" (click)="toggleDropdown()" [attr.aria-expanded]="dropdownOuvert">
+        <i class="bi bi-person-circle fs-5"></i>
+        <span class="fw-semibold">{{ auth.getNomComplet() }}</span>
+        <span class="badge bg-light text-primary small">{{ auth.getRole()?.replace('ROLE_', '') }}</span>
+      </button>
+
+      @if (dropdownOuvert) {
+      <ul class="dropdown-menu dropdown-menu-end show shadow border-0 mt-2 user-dropdown-menu">
+        <li>
+          <a class="dropdown-item d-flex align-items-center gap-2 py-2" routerLink="/profil" (click)="fermerMenu()">
+            <i class="bi bi-person-vcard text-primary"></i>
+            <span>Mon Profil</span>
+          </a>
+        </li>
+        <li>
+          <hr class="dropdown-divider my-1">
+        </li>
+        <li>
+          <button class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger fw-semibold" (click)="logout()">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Déconnexion</span>
+          </button>
+        </li>
+      </ul>
+      }
     </div>
-  </nav>
+  </div>
+</nav>
 }

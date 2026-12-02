@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import * as bootstrap from 'bootstrap';
 
 @Injectable({
@@ -6,7 +6,7 @@ import * as bootstrap from 'bootstrap';
 })
 export class ToastService {
 
-  show(message: string, type: 'success' | 'danger' = 'success',
+  show(message: string, type: 'success' | 'danger' | 'warning' | 'info' = 'success',
     duration = 3000) {
     // Créer le conteneur global s'il n'existe pas
     let container = document.getElementById('toast-container');
@@ -22,7 +22,8 @@ export class ToastService {
 
     // Créer le toast avec bouton fermer
     const toastEl = document.createElement('div');
-    toastEl.className = `toast align-items-center text-bg-${type} border-0`;
+    const isDarkText = type === 'warning' || type === 'info';
+    toastEl.className = `toast align-items-center text-bg-${type} ${isDarkText ? 'text-dark' : 'text-white'} border-0`;
     toastEl.role = 'alert';
     toastEl.setAttribute('aria-live', 'assertive');
     toastEl.setAttribute('aria-atomic', 'true');
@@ -30,7 +31,7 @@ export class ToastService {
     toastEl.innerHTML = `
       <div class="d-flex">
         <div class="toast-body">${message}</div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" aria-label="Fermer"></button>
+        <button type="button" class="btn-close ${isDarkText ? '' : 'btn-close-white'} me-2 m-auto" aria-label="Fermer"></button>
       </div>
     `;
 

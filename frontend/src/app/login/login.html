@@ -8,12 +8,12 @@
     <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
 
       <div class="form-group">
-        <label>Nom d'utilisateur</label>
+        <label>Email</label>
         <input type="text"
                name="username"
                [(ngModel)]="credentials.username"
                required
-               placeholder="Entrez votre nom d'utilisateur">
+               placeholder="Entrez votre email">
       </div>
 
       <div class="form-group">

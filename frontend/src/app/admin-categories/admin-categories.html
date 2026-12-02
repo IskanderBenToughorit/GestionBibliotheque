@@ -1,0 +1,227 @@
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-tags-fill text-primary me-2"></i>Gestion des Catégories</h2>
+    <button class="btn btn-primary" (click)="ouvrirModalCreation()">
+      <i class="bi bi-plus-circle me-1"></i> Nouvelle Catégorie
+    </button>
+  </div>
+
+  <!-- Statistiques KPI -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 bg-primary text-white">
+        <div class="card-body">
+          <h6 class="card-title text-white-50">Total Catégories</h6>
+          <h3 class="fw-bold mb-0">{{ categories.length }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 bg-info text-dark">
+        <div class="card-body">
+          <h6 class="card-title text-muted">Catégories utilisées</h6>
+          <h3 class="fw-bold mb-0">{{ categories.length - totalCategoriesVides }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 bg-secondary text-white">
+        <div class="card-body">
+          <h6 class="card-title text-white-50">Catégories vides (supprimables)</h6>
+          <h3 class="fw-bold mb-0">{{ totalCategoriesVides }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Rechercher par nom ou description..."
+              [(ngModel)]="rechercheTexte"
+            />
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end mt-2 mt-md-0 text-muted">
+          <span>{{ categoriesFiltrees.length }} catégorie(s) trouvée(s)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (chargement) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2 text-muted">Chargement des catégories...</p>
+    </div>
+  }
+
+  @if (erreurMessage && !chargement) {
+    <div class="alert alert-danger" role="alert">
+      {{ erreurMessage }}
+    </div>
+  }
+
+  @if (!chargement && categoriesFiltrees.length > 0) {
+    <div class="card shadow-sm border-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Nom</th>
+              <th scope="col">Description</th>
+              <th scope="col" class="text-center">Livres associés</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cat of categoriesFiltrees; track cat.id) {
+              <tr>
+                <td class="text-muted small">#{{ cat.id }}</td>
+                <td class="fw-bold text-primary">{{ cat.nom }}</td>
+                <td class="text-muted">{{ cat.description || '—' }}</td>
+                <td class="text-center">
+                  @if (compterLivres(cat.nom) > 0) {
+                    <span class="badge bg-info text-dark">
+                      {{ compterLivres(cat.nom) }} livre(s)
+                    </span>
+                  } @else {
+                    <span class="badge bg-light text-secondary border">Aucun livre</span>
+                  }
+                </td>
+                <td class="text-end">
+                  <div class="btn-group btn-group-sm">
+                    <button
+                      class="btn btn-outline-primary"
+                      title="Modifier"
+                      (click)="ouvrirModalEdition(cat)"
+                    >
+                      <i class="bi bi-pencil-square"></i>
+                    </button>
+                    <button
+                      class="btn"
+                      [class.btn-outline-danger]="compterLivres(cat.nom) === 0"
+                      [class.btn-outline-secondary]="compterLivres(cat.nom) > 0"
+                      [title]="compterLivres(cat.nom) > 0 ? 'Suppression impossible : cette catégorie possède des livres' : 'Supprimer'"
+                      (click)="confirmerSuppression(cat)"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (!chargement && categoriesFiltrees.length === 0 && !erreurMessage) {
+    <div class="text-center my-5 py-5 bg-light rounded-3">
+      <h4 class="text-muted">Aucune catégorie trouvée</h4>
+      <p class="text-secondary">Aucune catégorie ne correspond à votre recherche.</p>
+    </div>
+  }
+</div>
+
+<!-- Modal Formulaire Catégorie (Création / Modification) -->
+@if (afficherModal) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">
+            <i class="bi me-1" [class.bi-plus-circle]="!modeEdition" [class.bi-pencil-square]="modeEdition"></i>
+            {{ modeEdition ? 'Modifier la Catégorie' : 'Ajouter une Nouvelle Catégorie' }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="fermerModal()"></button>
+        </div>
+        <form (ngSubmit)="enregistrerCategorie()">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-bold">Nom de la catégorie *</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="formModel.nom"
+                name="nom"
+                placeholder="Ex: Histoire, Philosophie..."
+                required
+              />
+            </div>
+            <div class="mb-0">
+              <label class="form-label fw-bold">Description</label>
+              <textarea
+                class="form-control"
+                rows="3"
+                [(ngModel)]="formModel.description"
+                name="description"
+                placeholder="Description facultative de la catégorie..."
+              ></textarea>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-outline-secondary" (click)="fermerModal()">
+              Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="chargementFormulaire">
+              @if (chargementFormulaire) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              }
+              {{ modeEdition ? 'Enregistrer' : 'Créer la catégorie' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal Confirmation Suppression -->
+@if (afficherModalSuppression && categorieASupprimer) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmer la suppression
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="fermerModalSuppression()"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p>Êtes-vous sûr de vouloir supprimer la catégorie :</p>
+          <div class="p-3 bg-light rounded-3 border">
+            <strong class="text-primary">{{ categorieASupprimer.nom }}</strong>
+            @if (categorieASupprimer.description) {
+              <div class="text-muted small mt-1">{{ categorieASupprimer.description }}</div>
+            }
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" (click)="fermerModalSuppression()" [disabled]="suppressionEnCours">
+            Annuler
+          </button>
+          <button type="button" class="btn btn-danger" (click)="executerSuppression()" [disabled]="suppressionEnCours">
+            @if (suppressionEnCours) {
+              <span class="spinner-border spinner-border-sm me-1"></span>
+            }
+            <i class="bi bi-trash me-1"></i> Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

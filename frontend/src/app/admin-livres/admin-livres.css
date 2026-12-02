@@ -1,0 +1,12 @@
+﻿.table td, .table th {
+  padding: 0.85rem 0.75rem;
+}
+
+.modal {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  border-radius: 0.75rem;
+  overflow: hidden;
+}

@@ -1,0 +1,192 @@
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-shield-lock-fill text-danger me-2"></i>Supervision des Emprunts & Retours</h2>
+    <span class="badge bg-dark fs-6">{{ empruntsFiltres.length }} emprunt(s) affiché(s)</span>
+  </div>
+
+  <!-- Cartes d'indicateurs (KPIs) -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 bg-primary text-white">
+        <div class="card-body">
+          <h6 class="card-title text-white-50">Total des Emprunts</h6>
+          <h3 class="fw-bold mb-0">{{ totalEmprunts }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 bg-info text-dark">
+        <div class="card-body">
+          <h6 class="card-title text-muted">En cours</h6>
+          <h3 class="fw-bold mb-0">{{ totalEnCours }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div
+        class="card shadow-sm border-0 cursor-pointer"
+        [class.bg-danger]="totalRetards > 0"
+        [class.text-white]="totalRetards > 0"
+        [class.bg-light]="totalRetards === 0"
+        (click)="filtrerParRetard()"
+        style="cursor: pointer;"
+      >
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <h6 class="card-title mb-0" [class.text-white-50]="totalRetards > 0">Emprunts en retard</h6>
+            @if (filtreRetardSeulement) {
+              <span class="badge bg-light text-danger">Actif</span>
+            }
+          </div>
+          <h3 class="fw-bold mb-0 mt-2">{{ totalRetards }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 bg-success text-white">
+        <div class="card-body">
+          <h6 class="card-title text-white-50">Retournés</h6>
+          <h3 class="fw-bold mb-0">{{ totalRetournes }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de recherche et filtres de supervision -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <!-- Recherche globale -->
+        <div class="col-md-7">
+          <label class="form-label fw-bold">Recherche rapide</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Nom du lecteur ou titre du livre..."
+              [(ngModel)]="rechercheTexte"
+            />
+          </div>
+        </div>
+
+        <!-- Filtre par statut -->
+        <div class="col-md-5">
+          <label class="form-label fw-bold">Filtrer par statut</label>
+          <select
+            class="form-select"
+            [(ngModel)]="filtreStatut"
+            (change)="chargerEmprunts()"
+          >
+            <option value="">Tous les statuts</option>
+            <option value="EN_COURS">En cours (non retournés)</option>
+            <option value="EN_RETARD">En retard</option>
+            <option value="RETOURNE">Retournés</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  @if (chargement) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-danger" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2 text-muted">Chargement des emprunts en cours...</p>
+    </div>
+  }
+
+  <!-- Message d'erreur -->
+  @if (erreurMessage && !chargement) {
+    <div class="alert alert-danger" role="alert">
+      {{ erreurMessage }}
+    </div>
+  }
+
+  <!-- Tableau de supervision -->
+  @if (!chargement && empruntsFiltres.length > 0) {
+    <div class="card shadow-sm border-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Lecteur</th>
+              <th scope="col">Livre emprunté</th>
+              <th scope="col">Date emprunt</th>
+              <th scope="col">Date retour prévue</th>
+              <th scope="col">Date retour effective</th>
+              <th scope="col">Statut</th>
+              <th scope="col" class="text-end">Action Admin</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (emprunt of empruntsFiltres; track emprunt.id) {
+              <tr [class.table-danger]="emprunt.enRetard && emprunt.statut !== 'RETOURNE'">
+                <td class="text-muted small">#{{ emprunt.id }}</td>
+                <td class="fw-semibold">
+                  <i class="bi bi-person me-1 text-secondary"></i>{{ emprunt.nomUtilisateur }}
+                </td>
+                <td class="text-primary fw-semibold">{{ emprunt.titreLivre }}</td>
+                <td>{{ emprunt.dateEmprunt }}</td>
+                <td>
+                  <span
+                    [class.text-danger]="emprunt.enRetard && emprunt.statut !== 'RETOURNE'"
+                    [class.fw-bold]="emprunt.enRetard && emprunt.statut !== 'RETOURNE'"
+                  >
+                    {{ emprunt.dateRetourPrevue }}
+                  </span>
+                  @if (emprunt.enRetard && emprunt.statut !== 'RETOURNE') {
+                    <span class="badge bg-danger ms-1">Retard</span>
+                  }
+                </td>
+                <td>{{ emprunt.dateRetourEffective || '—' }}</td>
+                <td>
+                  @if (emprunt.statut === 'RETOURNE') {
+                    <span class="badge bg-success">Retourné</span>
+                  } @else if (emprunt.statut === 'EN_RETARD' || emprunt.enRetard) {
+                    <span class="badge bg-danger">En retard</span>
+                  } @else {
+                    <span class="badge bg-primary">En cours</span>
+                  }
+                </td>
+                <td class="text-end">
+                  @if (emprunt.statut !== 'RETOURNE') {
+                    <button
+                      class="btn btn-sm btn-outline-success"
+                      [disabled]="enCoursActionId === emprunt.id"
+                      (click)="retourner(emprunt)"
+                      title="Valider le retour du livre"
+                    >
+                      @if (enCoursActionId === emprunt.id) {
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+                      }
+                      <i class="bi bi-check-circle me-1"></i> Forcer retour
+                    </button>
+                  } @else {
+                    <span class="text-muted small">
+                      <i class="bi bi-check2-all text-success me-1"></i>Clôturé
+                    </span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Aucun résultat -->
+  @if (!chargement && empruntsFiltres.length === 0 && !erreurMessage) {
+    <div class="text-center my-5 py-5 bg-light rounded-3">
+      <h4 class="text-muted">Aucun emprunt trouvé</h4>
+      <p class="text-secondary">Aucun enregistrement ne correspond aux critères de filtre appliqués.</p>
+      <button class="btn btn-outline-secondary btn-sm" (click)="reinitialiser()">
+        Réinitialiser tous les filtres
+      </button>
+    </div>
+  }
+</div>

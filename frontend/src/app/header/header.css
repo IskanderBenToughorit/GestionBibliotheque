@@ -1,0 +1,53 @@
+.menu-navbar {
+  background: linear-gradient(90deg, #0d6efd 0%, #0a58ca 100%);
+}
+
+.brand-badge {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.nav-pill-btn {
+  color: #ffc107 !important;
+  font-weight: 500;
+  padding: 0.45rem 0.95rem !important;
+  border-radius: 50rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-pill-btn:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.active-menu-btn {
+  background-color: #ffc107 !important;
+  color: #0a58ca !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+
+
+.user-dropdown-btn {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transition: background-color 0.18s ease;
+}
+
+.user-dropdown-btn:hover,
+.user-dropdown-btn:focus {
+  background-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.user-dropdown-menu {
+  min-width: 200px;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}

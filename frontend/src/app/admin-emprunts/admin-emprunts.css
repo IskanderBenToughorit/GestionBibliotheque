@@ -1,0 +1,11 @@
+﻿.table td, .table th {
+  padding: 0.85rem 0.75rem;
+}
+
+.cursor-pointer {
+  transition: transform 0.15s ease-in-out;
+}
+
+.cursor-pointer:hover {
+  transform: translateY(-2px);
+}
