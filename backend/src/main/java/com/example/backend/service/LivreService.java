@@ -111,17 +111,18 @@ public class LivreService {
         return toDetailResponse(livreRepository.save(livre));
     }
 
-    // US15 : supprimer un livre (impossible s'il a un historique d'emprunts)
+    // US15 : supprimer un livre (impossible s'il a un emprunt en cours)
     @Transactional
     public void supprimerLivre(Long id) {
         Livre livre = livreRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Livre introuvable avec l'id : " + id));
 
-        if (empruntRepository.existsByLivreId(id)) {
+        if (empruntRepository.existsByLivreIdAndStatutIn(id, List.of(StatutEmprunt.EN_COURS, StatutEmprunt.EN_RETARD))) {
             throw new ConflictException("Impossible de supprimer le livre \"" + livre.getTitre()
-                    + "\" : il possède un historique d'emprunts");
+                    + "\" : il possède un emprunt en cours");
         }
 
+        empruntRepository.deleteByLivreId(id);
         livreRepository.delete(livre);
     }
 
