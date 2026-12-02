@@ -66,7 +66,7 @@
           </thead>
           <tbody>
             @for (emprunt of emprunts; track emprunt.id) {
-              <tr [class.table-warning]="emprunt.enRetard && emprunt.statut !== 'RETOURNE'">
+              <tr [class.table-danger]="emprunt.enRetard && emprunt.statut !== 'RETOURNE'">
                 <td class="fw-semibold text-primary">
                   {{ emprunt.titreLivre }}
                 </td>

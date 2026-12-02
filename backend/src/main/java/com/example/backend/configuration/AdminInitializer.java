@@ -22,7 +22,7 @@ public class AdminInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (!appUserRepository.existsByUsername("admin")) {
+        if (!appUserRepository.existsByUsername("admin@bib.com")) {
             AppUser admin = new AppUser();
             admin.setUsername("admin");
             admin.setPassword(passwordEncoder.encode("admin123"));

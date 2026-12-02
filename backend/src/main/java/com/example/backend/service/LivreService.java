@@ -7,6 +7,7 @@ import com.example.backend.exception.ConflictException;
 import com.example.backend.exception.ResourceNotFoundException;
 import com.example.backend.model.Categorie;
 import com.example.backend.model.Livre;
+import com.example.backend.model.StatutEmprunt;
 import com.example.backend.repository.CategorieRepository;
 import com.example.backend.repository.EmpruntRepository;
 import com.example.backend.repository.LivreRepository;

@@ -428,7 +428,7 @@
                   </thead>
                   <tbody>
                     @for (emprunt of lecteurEmpruntsActifs; track emprunt.id) {
-                      <tr [class.table-warning]="emprunt.enRetard">
+                      <tr [class.table-danger]="emprunt.enRetard">
                         <td class="fw-semibold text-primary">{{ emprunt.titreLivre }}</td>
                         <td>
                           <span [class.text-danger]="emprunt.enRetard" [class.fw-bold]="emprunt.enRetard">
